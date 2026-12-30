@@ -12,15 +12,16 @@ stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://
 status](https://www.r-pkg.org/badges/version/nethist)](https://CRAN.R-project.org/package=nethist)
 <!-- badges: end -->
 
-**nethist** estimates network histograms, a blockmodel approximation to
-the graphon (Wolfe and Olhede 2013) underlying a network’s connectivity
-pattern, for single-layer and multilayer networks. It implements the
+**nethist** is an R package for estimating graphons with network
+histograms. A network histogram approximates the graphon (Wolfe and
+Olhede 2013) of a network by a blockmodel. The package implements the
 profile-likelihood method of Olhede and Wolfe (2014) and the
-least-squares method of Gao et al. (2015) for single-layer networks, as
-well as the multilayer extension of Song and Olhede (2026). The package
-also provides tools for bandwidth selection, diagnostic plots, and
-covariate visualization. Its functions accept undirected simple graphs
-without self-loops as either `igraph` objects or adjacency matrices.
+least-squares method of Gao et al. (2015), which estimate a graphon from
+a single-layer network, and the method of Song and Olhede (2026), which
+extends the network histogram to multilayer networks. It also provides
+functions for selecting the bandwidth, examining the network topology,
+and visualizing vertex covariates. The input is an undirected simple
+graph, given as an `igraph` object or an adjacency matrix.
 
 ## Installation
 
@@ -44,7 +45,9 @@ pak::pak("EnigmaSong/nethist")
 
 ## Example
 
-Here are basic examples using political blog data set in the package:
+The single-layer examples use the political blog dataset `polblog`, and
+the multilayer example uses the Indian village dataset `IndianVil`. Both
+datasets are included in the package.
 
 ### Network histogram
 
@@ -52,34 +55,55 @@ Here are basic examples using political blog data set in the package:
 library(nethist)
 ```
 
-We use *polblog* dataset in the package for our examples.
+The following figure displays the adjacency matrix of `polblog`. Red
+cells indicate edges between blogs.
 
 <img src="man/figures/README-summary-1.png" alt="" width="100%" />
 
-We can estimate a network histogram from the political blog data and
-plot it.
+We estimate a network histogram with a user-specified bandwidth and plot
+it.
 
 ``` r
-## Example code using polblog data set
 set.seed(42)
-hist_polblog <- nethist(polblog, h = 72) #using user-specified bin size.
+hist_polblog <- nethist(polblog, h = 72)
 plot(hist_polblog)
 ```
 
 <img src="man/figures/README-example-1.png" alt="" width="100%" />
 
-### Plotting option
+### Plotting options
 
-#### heatmap() style
+The block labels have no particular order. To make the plot easier to
+read, we group the blocks by their majority party and place the blocks
+with higher cross-party connection probabilities closer to the boundary
+between the two parties.
 
-`plot()` provides 2D plot as `heatmap()`.
+``` r
+# The first 586 blogs are liberal and the other 638 are conservative
+party <- rep(c("liberal", "conservative"), times = c(586, 638))
+party_count <- table(block_id(hist_polblog), party)
+is_conserv <- party_count[, "conservative"] >= party_count[, "liberal"]
+conserv_ind <- unname(which(is_conserv))
+liberal_ind <- unname(which(!is_conserv))
 
-You can use a user-specified indices for plots. Here is an example:
+# Connection probabilities between conservative and liberal blocks
+theta_polblog <- coef(hist_polblog, type = "prob")
+theta_cross <- theta_polblog[conserv_ind, liberal_ind]
+
+ind <- c(conserv_ind[order(rowSums(theta_cross))],
+         liberal_ind[order(colSums(theta_cross), decreasing = TRUE)])
+```
+
+#### Heatmap
+
+`plot()` draws a heatmap of the estimated graphon using
+`lattice::levelplot()`. The argument `idx_order` specifies the order of
+the blocks, and `col.regions` specifies the color palette.
 
 ``` r
 print(ind) 
 #>  [1] 14 12 10  7 16  4  5  8  2  1  3  6 15  9 11 13 17
-## Users can specify the index order of heatmap
+# Order the blocks by ind
 plot(hist_polblog, idx_order = ind)
 ```
 
@@ -87,80 +111,69 @@ plot(hist_polblog, idx_order = ind)
 
 ``` r
 
-## Users can specify the color palette
+# Change the color palette
 library(RColorBrewer)
 plot(hist_polblog,  idx_order = ind, col.regions = brewer.pal(9, "Greys"))
 ```
 
 <img src="man/figures/README-example2-2.png" alt="" width="100%" />
 
-You can display the estimated block probabilities by setting
-`type = prob` and `prob=TRUE`.
+With `type = "prob"`, the heatmap displays the estimated block
+probabilities instead of the normalized graphon estimate. Setting
+`prob = TRUE` prints the probabilities on the blocks.
 
 ``` r
-## Users can specify the color palette 
 plot(hist_polblog, idx_order = ind, type = "prob", prob= TRUE, prob.col = "blue",
      col.regions = colorRampPalette(colors=c("#FFFFFF","#000000"))(200))
 ```
 
 <img src="man/figures/README-example3-1.png" alt="" width="100%" />
 
-### others
-
-There are more types of plots in `nethist` package.
-
 ### Multilayer network histogram
 
-`multinethist()` extends the same estimation to multilayer networks.
-Here we use the first two layers of the *IndianVil* dataset, a
-socio-economic network with 12 layers.
+`multinethist()` estimates layer-specific graphons using one vertex
+partition shared by all layers. We use the first two layers of
+`IndianVil`, a socio-economic network with 12 layers.
 
 ``` r
 data(IndianVil)
 set.seed(42)
-hist_indianvil <- multinethist(IndianVil[, , 1:2], h = 20L)
+hist_indianvil <- multinethist(IndianVil[, , 1:2])
 plot(hist_indianvil)
 ```
 
 <img src="man/figures/README-multinethist_example-1.png" alt="" width="100%" /><img src="man/figures/README-multinethist_example-2.png" alt="" width="100%" />
 
-`fitted()` extracts a submatrix of the fitted graphon for one or more
+`fitted()` extracts a submatrix of the fitted graphon from one or more
 layers.
 
 ``` r
 fitted(hist_indianvil, set1 = 1:10, set2 = 1:10, layer = 1)
-#>           [,1]     [,2]     [,3]     [,4]      [,5]      [,6]      [,7]
-#>  [1,] 8.510526 5.053125 1.155000 0.144375  0.866250  0.866250  0.866250
-#>  [2,] 5.053125 0.000000 1.010625 0.577500  0.000000  0.000000  0.000000
-#>  [3,] 1.155000 1.010625 6.990789 1.732500  3.176250  3.176250  3.176250
-#>  [4,] 0.144375 0.577500 1.732500 6.686842  0.000000  0.000000  0.000000
-#>  [5,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263
-#>  [6,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263
-#>  [7,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263
-#>  [8,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263
-#>  [9,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263
-#> [10,] 0.000000 0.000000 4.331250 0.000000  0.144375  0.144375  0.144375
-#>            [,8]      [,9]    [,10]
-#>  [1,]  0.866250  0.866250 0.000000
-#>  [2,]  0.000000  0.000000 0.000000
-#>  [3,]  3.176250  3.176250 4.331250
-#>  [4,]  0.000000  0.000000 0.000000
-#>  [5,] 10.030263 10.030263 0.144375
-#>  [6,] 10.030263 10.030263 0.144375
-#>  [7,] 10.030263 10.030263 0.144375
-#>  [8,] 10.030263 10.030263 0.144375
-#>  [9,] 10.030263 10.030263 0.144375
-#> [10,]  0.144375  0.144375 0.000000
+#>         [,1]   [,2]   [,3]   [,4]   [,5]   [,6]   [,7]   [,8]   [,9]  [,10]
+#>  [1,] 0.0000 0.0000 0.2772 0.0000 0.3696 0.3696 4.0656 0.3696 0.3696 0.0924
+#>  [2,] 0.0000 0.0000 0.2772 0.0000 0.3696 0.3696 4.0656 0.3696 0.3696 0.0924
+#>  [3,] 0.2772 0.2772 6.7375 1.1088 3.0492 3.0492 0.0000 3.0492 3.0492 2.7720
+#>  [4,] 0.0000 0.0000 1.1088 9.0475 0.6468 0.6468 1.4784 0.6468 0.6468 0.0000
+#>  [5,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924
+#>  [6,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924
+#>  [7,] 4.0656 4.0656 0.0000 1.4784 0.5544 0.5544 5.9675 0.5544 0.5544 0.0000
+#>  [8,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924
+#>  [9,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924
+#> [10,] 0.0924 0.0924 2.7720 0.0000 0.0924 0.0924 0.0000 0.0924 0.0924 0.0000
 ```
 
 ### Network topology summary
 
-If you want to check the network topology summary plot of the dataset
-(Maugis et al. 2017):
+`netsummary_plot()` draws the network summary plot of Maugis et al.
+(2017), which displays the normalized counts of 2-stars and cycles in
+subsampled networks. We apply it to `polblog`, first with a
+user-specified subsample size and then with automatically selected
+sizes.
 
 ``` r
+set.seed(42)
 #User-specified subsample size.
-netsummary_plot(polblog, max_cycle_order = 7, subsample_sizes = 250)
+netsummary_plot(polblog, max_cycle_order = 7, subsample_sizes = 150)
 #> Use n_rep = 697
 ```
 
@@ -174,7 +187,7 @@ netsummary_plot(polblog, max_cycle_order = 7)
 
 <img src="man/figures/README-example4-2.png" alt="" width="100%" />
 
-## Reference
+## References
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
