@@ -1,5 +1,12 @@
 # nethist 1.2.1
 
+### Improvements
+
+-   `hnethist()` is now an S3 generic and accepts the same inputs as
+    `nethist()`. Sparse `dgCMatrix` and `network` objects are newly supported.
+-   `multinethist()` now accepts a sparse `dgCMatrix` for a single-layer
+    network.
+
 ### Bug fixes
 
 -   Updated the conversion of `igraph` objects because

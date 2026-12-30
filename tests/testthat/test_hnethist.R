@@ -35,6 +35,34 @@ test_that("igraph input runs without error", {
   expect_no_error(suppressMessages(nethist:::hnethist(g, h = h)))
 })
 
+test_that("sparse, igraph, and network inputs match the dense matrix fit", {
+  skip_if_not_installed("Matrix")
+  skip_if_not_installed("network")
+  g <- igraph::graph_from_adjacency_matrix(A, mode = "undirected")
+  inputs <- list(
+    igraph  = g,
+    sparse  = igraph::as_adjacency_matrix(g),
+    network = network::as.network(A, directed = FALSE)
+  )
+  expect_s4_class(inputs$sparse, "dgCMatrix")
+  fit_seeded <- function(x) {
+    return(withr::with_seed(42, suppressMessages(hnethist(x, h = h))))
+  }
+  ref <- fit_seeded(A)
+  for (x in inputs) {
+    fit <- fit_seeded(x)
+    expect_equal(block_id(fit), block_id(ref))
+    expect_equal(shape_id(fit), shape_id(ref))
+    expect_equal(coef(fit), coef(ref))
+  }
+})
+
+test_that("multilayer combined_networks input raises error", {
+  skip_if_not_installed("ergm.multi")
+  net <- network::as.network(A, directed = FALSE)
+  expect_error(hnethist(ergm.multi::Networks(net, net), h = h), "single-layer")
+})
+
 # -- Output structure --------------------------------------------------------
 result <- suppressMessages(nethist:::hnethist(A, h = h))
 

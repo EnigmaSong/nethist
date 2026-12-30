@@ -5,8 +5,8 @@
 ##' @name multinethist
 ##' @param A Adjacency data for one or more network layers. Accepted formats:
 ##'   \itemize{
-##'     \item \strong{Single-layer}: a \code{matrix}, \code{igraph} object, or
-##'       \code{network} object.
+##'     \item \strong{Single-layer}: a \code{matrix}, sparse \code{dgCMatrix},
+##'       \code{igraph} object, or \code{network} object.
 ##'     \item \strong{Multilayer}: a 3D \code{array} of dimension
 ##'       \eqn{n \times n \times L}; a \code{list} of \code{igraph} or
 ##'       \code{network} objects (all sharing a common vertex set); or a
@@ -178,6 +178,13 @@ multinethist.matrix <- function(A, h = NA, common_f = FALSE,
                                 control = nethist_control(), ...) {
   multinethist.array(array(A, dim = c(nrow(A), ncol(A), 1)),
                      h, common_f, method, control, ...)
+}
+
+##' @exportS3Method
+multinethist.dgCMatrix <- function(A, h = NA, common_f = FALSE,
+                                   method = "PLL",
+                                   control = nethist_control(), ...) {
+  return(multinethist.matrix(as.matrix(A), h, common_f, method, control, ...))
 }
 
 ##' @exportS3Method

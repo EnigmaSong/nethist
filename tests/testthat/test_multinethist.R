@@ -131,6 +131,14 @@ test_that("list of igraph gives identical result to array", {
                {set.seed(1L); multinethist(ref,          h = 10L, control = nethist_control(max_itr = 1000L))})
 })
 
+test_that("sparse matrix gives identical result to dense matrix", {
+  skip_if_not_installed("Matrix")
+  A1 <- array_mnet[, , 1L]
+  A1_sparse <- methods::as(A1, "dgCMatrix")
+  expect_equal({set.seed(1L); multinethist(A1_sparse, h = 10L)},
+               {set.seed(1L); multinethist(A1,        h = 10L)})
+})
+
 test_that("list of network gives identical result to array", {
   skip_if_not_installed("network")
   A1 <- array_mnet[, , 1L]
