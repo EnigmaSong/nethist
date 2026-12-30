@@ -6,6 +6,9 @@
     `nethist()`. Sparse `dgCMatrix` and `network` objects are newly supported.
 -   `multinethist()` now accepts a sparse `dgCMatrix` for a single-layer
     network.
+-   `nethist()` and `hnethist()` now accept an edge list, given as a two-column
+    matrix or data frame of vertex indices. The number of vertices is the
+    largest index.
 
 ### Bug fixes
 
