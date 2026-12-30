@@ -18,6 +18,11 @@
     `netsummary_plot()` ignore edge weights, as before, and work with both the
     current igraph and the upcoming 3.0.0. Results are unchanged (#37).
 
+### Documentation
+
+-   Corrected the help page of `IndianVil`. The vertices are households, not
+    individuals. The data are unchanged.
+
 # nethist 1.2.0
 
 ### New features
