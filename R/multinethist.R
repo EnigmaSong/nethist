@@ -14,7 +14,7 @@
 ##'   }
 ##'   Plain \code{matrix} or sparse \code{Matrix} elements inside a list are
 ##'   not accepted because vertex ordering across layers cannot be verified.
-##'   Use a 3D array instead.
+##'   Use a 3D array instead. Edge weights of \code{igraph} objects are ignored.
 ##'
 ##'   When a list of \code{igraph} or \code{network} objects is supplied,
 ##'   vertex names are used to align layers if present (via
@@ -96,7 +96,7 @@ multinethist <- function(A, h = NA, common_f = FALSE,
 multinethist.igraph <- function(A, h = NA, common_f = FALSE,
                                 method = "PLL",
                                 control = nethist_control(), ...) {
-  multinethist.matrix(igraph::as_adjacency_matrix(A, sparse = FALSE),
+  multinethist.matrix(.igraph_to_adj(A),
                       h, common_f, method, control, ...)
 }
 
@@ -135,7 +135,7 @@ multinethist.list <- function(A, h = NA, common_f = FALSE,
         "Layer %d is a plain matrix. Vertex ordering cannot be verified ",
         "across layers. Use a 3D array instead."), l))
     } else if (inherits(el, "igraph")) {
-      igraph::as_adjacency_matrix(el, sparse = FALSE)
+      .igraph_to_adj(el)
     } else if (inherits(el, "network")) {
       as.matrix(el, matrix.type = "adjacency")
     } else {

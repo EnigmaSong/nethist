@@ -19,7 +19,7 @@ multinethist(A, h = NA, common_f = FALSE, method = "PLL",
 }
 Plain \code{matrix} or sparse \code{Matrix} elements inside a list are
 not accepted because vertex ordering across layers cannot be verified.
-Use a 3D array instead.
+Use a 3D array instead. Edge weights of \code{igraph} objects are ignored.
 
 When a list of \code{igraph} or \code{network} objects is supplied,
 vertex names are used to align layers if present (via

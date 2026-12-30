@@ -1,7 +1,9 @@
 # Tests for covariate_plot().
 data(karate, package="igraphdata")
 set.seed(42)
-nethist_karate <- multinethist(igraph::as_adjacency_matrix(igraph::upgrade_graph(karate), sparse = FALSE))
+# igraph >= 3.0.0 puts edge weights in the adjacency matrix by default
+karate_binary <- igraph::delete_edge_attr(igraph::upgrade_graph(karate), "weight")
+nethist_karate <- multinethist(igraph::as_adjacency_matrix(karate_binary, sparse = FALSE))
 
 #Define covariates
 #factor

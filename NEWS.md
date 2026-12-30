@@ -1,3 +1,13 @@
+# nethist 1.2.1
+
+### Bug fixes
+
+-   Updated the conversion of `igraph` objects because
+    `igraph::as_adjacency_matrix()` puts edge weights in the matrix by default
+    from igraph 3.0.0. `nethist()`, `multinethist()`, `hnethist()`, and
+    `netsummary_plot()` ignore edge weights, as before, and work with both the
+    current igraph and the upcoming 3.0.0. Results are unchanged (#37).
+
 # nethist 1.2.0
 
 ### New features

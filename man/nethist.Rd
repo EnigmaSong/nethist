@@ -9,7 +9,8 @@ nethist(A, h = NA, method = "PLL", control = nethist_control(), ...)
 \arguments{
 \item{A}{An adjacency matrix or graph object. Accepted formats: a
 \code{matrix}, sparse \code{dgCMatrix}, \code{igraph} object, or
-\code{network} object. Must be an undirected simple graph.}
+\code{network} object. Must be an undirected simple graph. Edge weights
+of an \code{igraph} object are ignored.}
 
 \item{h}{A bandwidth parameter. If \code{NA}, the bandwidth is selected
 by Olhede and Wolfe (2014). If specified, the user-supplied value is used.}

@@ -2,7 +2,7 @@
 ##'
 ##' Estimating hybrid network histogram for single-layer networks and returning the indices of partitions.
 ##'
-##' @param A An adjacency matrix or an igraph object. It must be an undirected and simple graph.
+##' @param A An adjacency matrix or an igraph object. It must be an undirected and simple graph. Edge weights of an igraph object are ignored.
 ##' @param h A bandwidth parameter. If `NA`, the bandwidth is selected by Olhede and Wolfe (2014). If specified, the user-supplied value is used.
 ##' @param method Type of loss function for network histogram. Must be one of `LSE` (default) or `PLL` for single-layer hybrid network histogram. See Details.
 ##' @param control A control object from \code{\link{nethist_control}}. Governs
@@ -56,7 +56,7 @@ hnethist <- function(A, h = NA,
                      control = nethist_control(), ...) {
   control <- .resolve_control(control, list(...))
   if (inherits(A, "igraph")) {
-    A <- igraph::as_adjacency_matrix(A, sparse = FALSE)
+    A <- .igraph_to_adj(A)
   } else if (!is.matrix(A)) {
     stop("A must be a matrix or igraph object.")
   }

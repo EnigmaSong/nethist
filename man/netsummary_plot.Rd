@@ -24,7 +24,7 @@ netsummary_plot(
 violin_netsummary(A, ...)
 }
 \arguments{
-\item{A}{an adjacency matrix, igraph object, or network object to draw a network summary plot. It must be an undirected and simple graph.}
+\item{A}{an adjacency matrix, igraph object, or network object to draw a network summary plot. It must be an undirected and simple graph. Edge weights of an igraph object are ignored.}
 
 \item{subsample_sizes}{a numeric vector of vertex subsample sizes. If \code{NA}, the subsample size is selected automatically.}
 

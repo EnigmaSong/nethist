@@ -5,7 +5,8 @@
 ##'
 ##' @param A An adjacency matrix or graph object. Accepted formats: a
 ##'   \code{matrix}, sparse \code{dgCMatrix}, \code{igraph} object, or
-##'   \code{network} object. Must be an undirected simple graph.
+##'   \code{network} object. Must be an undirected simple graph. Edge weights
+##'   of an \code{igraph} object are ignored.
 ##' @param h A bandwidth parameter. If \code{NA}, the bandwidth is selected
 ##'   by Olhede and Wolfe (2014). If specified, the user-supplied value is used.
 ##' @param method Type of loss function. One of \code{"PLL"} (default, profile
@@ -72,7 +73,7 @@ nethist <- function(A, h = NA,
 nethist.igraph <- function(A, h = NA,
                             method = "PLL",
                             control = nethist_control(), ...) {
-  A <- igraph::as_adjacency_matrix(A, sparse = FALSE)
+  A <- .igraph_to_adj(A)
   nethist.default(A, h = h, method = method, control = control, ...)
 }
 

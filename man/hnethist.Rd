@@ -7,7 +7,7 @@
 hnethist(A, h = NA, method = "LSE", control = nethist_control(), ...)
 }
 \arguments{
-\item{A}{An adjacency matrix or an igraph object. It must be an undirected and simple graph.}
+\item{A}{An adjacency matrix or an igraph object. It must be an undirected and simple graph. Edge weights of an igraph object are ignored.}
 
 \item{h}{A bandwidth parameter. If \code{NA}, the bandwidth is selected by Olhede and Wolfe (2014). If specified, the user-supplied value is used.}
 
