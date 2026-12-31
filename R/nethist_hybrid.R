@@ -2,7 +2,7 @@
 ##'
 ##' Estimating hybrid network histogram for single-layer networks and returning the indices of partitions.
 ##'
-##' @param A An adjacency matrix or an igraph object. It must be an undirected and simple graph.
+##' @param A An adjacency matrix or graph object. Accepted formats: a `matrix`, sparse `dgCMatrix`, `igraph` object, or `network` object. It must be an undirected and simple graph. Edge weights of an `igraph` object are ignored. An edge list is also accepted, as described in [nethist()].
 ##' @param h A bandwidth parameter. If `NA`, the bandwidth is selected by Olhede and Wolfe (2014). If specified, the user-supplied value is used.
 ##' @param method Type of loss function for network histogram. Must be one of `LSE` (default) or `PLL` for single-layer hybrid network histogram. See Details.
 ##' @param control A control object from \code{\link{nethist_control}}. Governs
@@ -54,18 +54,65 @@
 hnethist <- function(A, h = NA,
                      method = "LSE",
                      control = nethist_control(), ...) {
-  control <- .resolve_control(control, list(...))
-  if (inherits(A, "igraph")) {
-    A <- igraph::as_adjacency_matrix(A, sparse = FALSE)
-  } else if (!is.matrix(A)) {
-    stop("A must be a matrix or igraph object.")
-  }
-  return(.hnethist_matrix(A, h, method, control))
+  UseMethod("hnethist")
 }
 
-.hnethist_matrix <- function(A, h = NA,
-                              method = "LSE",
-                              control = nethist_control()) {
+##' @exportS3Method
+hnethist.igraph <- function(A, h = NA,
+                            method = "LSE",
+                            control = nethist_control(), ...) {
+  A <- .igraph_to_adj(A)
+  return(hnethist.default(A, h = h, method = method, control = control, ...))
+}
+
+##' @exportS3Method
+hnethist.matrix <- function(A, h = NA,
+                            method = "LSE",
+                            control = nethist_control(), ...) {
+  if (.is_edge_list(A)) A <- .edge_list_to_adj(A)
+  return(hnethist.default(A, h = h, method = method, control = control, ...))
+}
+
+##' @exportS3Method
+hnethist.data.frame <- function(A, h = NA,
+                                method = "LSE",
+                                control = nethist_control(), ...) {
+  A <- .edge_list_to_adj(A)
+  return(hnethist.default(A, h = h, method = method, control = control, ...))
+}
+
+##' @exportS3Method
+hnethist.dgCMatrix <- function(A, h = NA,
+                               method = "LSE",
+                               control = nethist_control(), ...) {
+  A <- as.matrix(A)
+  return(hnethist.default(A, h = h, method = method, control = control, ...))
+}
+
+##' @exportS3Method
+hnethist.combined_networks <- function(A, h = NA,
+                                       method = "LSE",
+                                       control = nethist_control(), ...) {
+  stop("A is a combined_networks (multilayer) object. ",
+       "hnethist() supports single-layer networks only.")
+}
+
+##' @exportS3Method
+hnethist.network <- function(A, h = NA,
+                             method = "LSE",
+                             control = nethist_control(), ...) {
+  A <- as.matrix(A, matrix.type = "adjacency")
+  return(hnethist.default(A, h = h, method = method, control = control, ...))
+}
+
+##' @exportS3Method
+hnethist.default <- function(A, h = NA,
+                             method = "LSE",
+                             control = nethist_control(), ...) {
+  if (!is.matrix(A)) {
+    stop("A must be a matrix, dgCMatrix, igraph, or network object.")
+  }
+  control <- .resolve_control(control, list(...))
   result <- list()
 
   result$initial <- nethist(A, h = h, method = method, control = control)

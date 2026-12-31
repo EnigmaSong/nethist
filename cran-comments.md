@@ -1,10 +1,12 @@
 ## Update
 
-This version adds accessor functions (`block_id()`, `bandwidth()`,
-`shape_id()`) and a `coef()` method, so that fitted objects can be used
-without relying on their internal structure. The update addresses a request
-from the editors of a journal where a paper describing the package is being
-considered for publication.
+This version fixes test failures with the upcoming igraph 3.0.0, reported by
+the igraph maintainers. `igraph::as_adjacency_matrix()` will use edge weights by
+default, and the package now drops them before the conversion. The package works
+with both the current CRAN version and the development version of igraph.
+
+`hnethist()` and `multinethist()` also accept more input classes, so that the
+estimation functions share the same single-layer inputs.
 
 ## R CMD check results
 

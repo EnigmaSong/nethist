@@ -9,7 +9,9 @@ nethist(A, h = NA, method = "PLL", control = nethist_control(), ...)
 \arguments{
 \item{A}{An adjacency matrix or graph object. Accepted formats: a
 \code{matrix}, sparse \code{dgCMatrix}, \code{igraph} object, or
-\code{network} object. Must be an undirected simple graph.}
+\code{network} object. Must be an undirected simple graph. Edge weights
+of an \code{igraph} object are ignored. An edge list is also accepted. See
+the section on edge lists.}
 
 \item{h}{A bandwidth parameter. If \code{NA}, the bandwidth is selected
 by Olhede and Wolfe (2014). If specified, the user-supplied value is used.}
@@ -59,6 +61,21 @@ the random number stream. Call \code{\link[base]{set.seed}} immediately
 before the fit to make results reproducible, and expect different seeds to
 give somewhat different partitions.
 }
+\section{Edge lists}{
+
+An edge list is a two-column matrix or data frame of vertex indices that
+start from 1. Edges are treated as undirected, so the order of the two
+columns is ignored. An edge may be listed in one or both directions, but
+repeated rows and self-loops are not allowed. A \eqn{2 \times 2} matrix is
+read as an adjacency matrix.
+
+The number of vertices \eqn{n} is the largest index in the edge list.
+Isolated vertices with larger indices are therefore not counted. To include
+them, build an \code{igraph} object with a given number of vertices, for
+example
+\code{igraph::make_graph(c(t(as.matrix(edges))), n = n, directed = FALSE)}.
+}
+
 \examples{
 \donttest{
 set.seed(42)

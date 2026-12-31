@@ -10,8 +10,8 @@ multinethist(A, h = NA, common_f = FALSE, method = "PLL",
 \arguments{
 \item{A}{Adjacency data for one or more network layers. Accepted formats:
 \itemize{
-\item \strong{Single-layer}: a \code{matrix}, \code{igraph} object, or
-\code{network} object.
+\item \strong{Single-layer}: a \code{matrix}, sparse \code{dgCMatrix},
+\code{igraph} object, or \code{network} object.
 \item \strong{Multilayer}: a 3D \code{array} of dimension
 \eqn{n \times n \times L}; a \code{list} of \code{igraph} or
 \code{network} objects (all sharing a common vertex set); or a
@@ -19,7 +19,7 @@ multinethist(A, h = NA, common_f = FALSE, method = "PLL",
 }
 Plain \code{matrix} or sparse \code{Matrix} elements inside a list are
 not accepted because vertex ordering across layers cannot be verified.
-Use a 3D array instead.
+Use a 3D array instead. Edge weights of \code{igraph} objects are ignored.
 
 When a list of \code{igraph} or \code{network} objects is supplied,
 vertex names are used to align layers if present (via

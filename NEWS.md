@@ -1,3 +1,28 @@
+# nethist 1.2.1
+
+### Improvements
+
+-   `hnethist()` is now an S3 generic and accepts the same inputs as
+    `nethist()`. Sparse `dgCMatrix` and `network` objects are newly supported.
+-   `multinethist()` now accepts a sparse `dgCMatrix` for a single-layer
+    network.
+-   `nethist()` and `hnethist()` now accept an edge list, given as a two-column
+    matrix or data frame of vertex indices. The number of vertices is the
+    largest index.
+
+### Bug fixes
+
+-   Updated the conversion of `igraph` objects because
+    `igraph::as_adjacency_matrix()` puts edge weights in the matrix by default
+    from igraph 3.0.0. `nethist()`, `multinethist()`, `hnethist()`, and
+    `netsummary_plot()` ignore edge weights, as before, and work with both the
+    current igraph and the upcoming 3.0.0. Results are unchanged (#37).
+
+### Documentation
+
+-   Corrected the help page of `IndianVil`. The vertices are households, not
+    individuals. The data are unchanged.
+
 # nethist 1.2.0
 
 ### New features

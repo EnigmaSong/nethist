@@ -5,7 +5,9 @@
 ##'
 ##' @param A An adjacency matrix or graph object. Accepted formats: a
 ##'   \code{matrix}, sparse \code{dgCMatrix}, \code{igraph} object, or
-##'   \code{network} object. Must be an undirected simple graph.
+##'   \code{network} object. Must be an undirected simple graph. Edge weights
+##'   of an \code{igraph} object are ignored. An edge list is also accepted. See
+##'   the section on edge lists.
 ##' @param h A bandwidth parameter. If \code{NA}, the bandwidth is selected
 ##'   by Olhede and Wolfe (2014). If specified, the user-supplied value is used.
 ##' @param method Type of loss function. One of \code{"PLL"} (default, profile
@@ -58,6 +60,18 @@
 ##' @references Olhede, S. C. & Wolfe, P. J. (2014). Network Histograms and
 ##'   Universality of Blockmodel Approximation. PNAS, 111(41), 14722-14727.
 ##'   doi:10.1073/pnas.1400374111
+##' @section Edge lists:
+##' An edge list is a two-column matrix or data frame of vertex indices that
+##' start from 1. Edges are treated as undirected, so the order of the two
+##' columns is ignored. An edge may be listed in one or both directions, but
+##' repeated rows and self-loops are not allowed. A \eqn{2 \times 2} matrix is
+##' read as an adjacency matrix.
+##'
+##' The number of vertices \eqn{n} is the largest index in the edge list.
+##' Isolated vertices with larger indices are therefore not counted. To include
+##' them, build an \code{igraph} object with a given number of vertices, for
+##' example
+##' \code{igraph::make_graph(c(t(as.matrix(edges))), n = n, directed = FALSE)}.
 ##' @references Gao, C., Lu, Y., & Zhou, H. H. (2015). Rate-Optimal Graphon
 ##'   Estimation. The Annals of Statistics, 43(6), 2624-2652.
 ##'   doi:10.1214/15-AOS1354
@@ -72,7 +86,7 @@ nethist <- function(A, h = NA,
 nethist.igraph <- function(A, h = NA,
                             method = "PLL",
                             control = nethist_control(), ...) {
-  A <- igraph::as_adjacency_matrix(A, sparse = FALSE)
+  A <- .igraph_to_adj(A)
   nethist.default(A, h = h, method = method, control = control, ...)
 }
 
@@ -80,7 +94,16 @@ nethist.igraph <- function(A, h = NA,
 nethist.matrix <- function(A, h = NA,
                             method = "PLL",
                             control = nethist_control(), ...) {
+  if (.is_edge_list(A)) A <- .edge_list_to_adj(A)
   nethist.default(A, h = h, method = method, control = control, ...)
+}
+
+##' @exportS3Method
+nethist.data.frame <- function(A, h = NA,
+                               method = "PLL",
+                               control = nethist_control(), ...) {
+  A <- .edge_list_to_adj(A)
+  return(nethist.default(A, h = h, method = method, control = control, ...))
 }
 
 ##' @exportS3Method

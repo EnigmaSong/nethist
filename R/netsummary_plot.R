@@ -2,7 +2,7 @@
 ##'
 ##' Draw a network summary plot proposed by Maugis et al. (2017). To count k-cycles, Alon et al. (1997) is used.
 ##'
-##' @param A an adjacency matrix, igraph object, or network object to draw a network summary plot. It must be an undirected and simple graph.
+##' @param A an adjacency matrix, igraph object, or network object to draw a network summary plot. It must be an undirected and simple graph. Edge weights of an igraph object are ignored.
 ##' @param subsample_sizes a numeric vector of vertex subsample sizes. If `NA`, the subsample size is selected automatically.
 ##' @param max_cycle_order an integer value of the maximum cycle size. Must be `>=3` and `<=7`.
 ##' @param n_rep an integer value of subsampling replication. If `NA`, `n_rep` is automatically selected by `alpha`.
@@ -90,8 +90,7 @@ netsummary_plot <- function(A,
 
 ##' @exportS3Method
 netsummary_plot.igraph <- function(A, ...) {
-  netsummary_plot.default(
-    igraph::as_adjacency_matrix(A, sparse = FALSE), ...)
+  netsummary_plot.default(.igraph_to_adj(A), ...)
 }
 
 ##' @exportS3Method
