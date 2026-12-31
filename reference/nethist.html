@@ -15,7 +15,7 @@ the indices of partitions."><meta property="og:image" content="https://enigmason
 
     <a class="navbar-brand me-2" href="../index.html">nethist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,9 @@ the indices of partitions.</p>
 <dl><dt id="arg-a">A<a class="anchor" aria-label="anchor" href="#arg-a"></a></dt>
 <dd><p>An adjacency matrix or graph object. Accepted formats: a
 <code>matrix</code>, sparse <code>dgCMatrix</code>, <code>igraph</code> object, or
-<code>network</code> object. Must be an undirected simple graph.</p></dd>
+<code>network</code> object. Must be an undirected simple graph. Edge weights
+of an <code>igraph</code> object are ignored. An edge list is also accepted. See
+the section on edge lists.</p></dd>
 
 
 <dt id="arg-h">h<a class="anchor" aria-label="anchor" href="#arg-h"></a></dt>
@@ -112,6 +114,21 @@ improves, so it converges to a local optimum that depends on the state of
 the random number stream. Call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></code> immediately
 before the fit to make results reproducible, and expect different seeds to
 give somewhat different partitions.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="edge-lists">Edge lists<a class="anchor" aria-label="anchor" href="#edge-lists"></a></h2>
+
+
+<p>An edge list is a two-column matrix or data frame of vertex indices that
+start from 1. Edges are treated as undirected, so the order of the two
+columns is ignored. An edge may be listed in one or both directions, but
+repeated rows and self-loops are not allowed. A \(2 \times 2\) matrix is
+read as an adjacency matrix.</p>
+<p>The number of vertices \(n\) is the largest index in the edge list.
+Isolated vertices with larger indices are therefore not counted. To include
+them, build an <code>igraph</code> object with a given number of vertices, for
+example
+<code>igraph::make_graph(c(t(as.matrix(edges))), n = n, directed = FALSE)</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -16,7 +16,8 @@ multinethist(A, h = NA, common_f = FALSE, method = "PLL",
 
   Adjacency data for one or more network layers. Accepted formats:
 
-  - **Single-layer**: a `matrix`, `igraph` object, or `network` object.
+  - **Single-layer**: a `matrix`, sparse `dgCMatrix`, `igraph` object,
+    or `network` object.
 
   - **Multilayer**: a 3D `array` of dimension \\n \times n \times L\\; a
     `list` of `igraph` or `network` objects (all sharing a common vertex
@@ -25,7 +26,7 @@ multinethist(A, h = NA, common_f = FALSE, method = "PLL",
 
   Plain `matrix` or sparse `Matrix` elements inside a list are not
   accepted because vertex ordering across layers cannot be verified. Use
-  a 3D array instead.
+  a 3D array instead. Edge weights of `igraph` objects are ignored.
 
   When a list of `igraph` or `network` objects is supplied, vertex names
   are used to align layers if present (via

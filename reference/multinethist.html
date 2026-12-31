@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nethist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,15 +57,15 @@
 
 
 <dl><dt id="arg-a">A<a class="anchor" aria-label="anchor" href="#arg-a"></a></dt>
-<dd><p>Adjacency data for one or more network layers. Accepted formats:</p><ul><li><p><strong>Single-layer</strong>: a <code>matrix</code>, <code>igraph</code> object, or
-<code>network</code> object.</p></li>
+<dd><p>Adjacency data for one or more network layers. Accepted formats:</p><ul><li><p><strong>Single-layer</strong>: a <code>matrix</code>, sparse <code>dgCMatrix</code>,
+<code>igraph</code> object, or <code>network</code> object.</p></li>
 <li><p><strong>Multilayer</strong>: a 3D <code>array</code> of dimension
 \(n \times n \times L\); a <code>list</code> of <code>igraph</code> or
 <code>network</code> objects (all sharing a common vertex set); or a
 <code>combined_networks</code> object from <code><a href="https://rdrr.io/pkg/ergm.multi/man/Networks.html" class="external-link">ergm.multi::Networks()</a></code>.</p></li>
 </ul><p>Plain <code>matrix</code> or sparse <code>Matrix</code> elements inside a list are
 not accepted because vertex ordering across layers cannot be verified.
-Use a 3D array instead.</p>
+Use a 3D array instead. Edge weights of <code>igraph</code> objects are ignored.</p>
 <p>When a list of <code>igraph</code> or <code>network</code> objects is supplied,
 vertex names are used to align layers if present (via
 <code>igraph::vertex_attr(g, "name")</code> or

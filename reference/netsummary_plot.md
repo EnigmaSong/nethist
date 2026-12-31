@@ -30,7 +30,8 @@ violin_netsummary(A, ...)
 - A:
 
   an adjacency matrix, igraph object, or network object to draw a
-  network summary plot. It must be an undirected and simple graph.
+  network summary plot. It must be an undirected and simple graph. Edge
+  weights of an igraph object are ignored.
 
 - subsample_sizes:
 

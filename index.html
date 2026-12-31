@@ -35,7 +35,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nethist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
 </div>
 <!-- badges: start -->
 
-<p><strong>nethist</strong> estimates network histograms, a blockmodel approximation to the graphon (Wolfe and Olhede 2013) underlying a network’s connectivity pattern, for single-layer and multilayer networks. It implements the profile-likelihood method of Olhede and Wolfe (2014) and the least-squares method of Gao et al. (2015) for single-layer networks, as well as the multilayer extension of Song and Olhede (2026). The package also provides tools for bandwidth selection, diagnostic plots, and covariate visualization. Its functions accept undirected simple graphs without self-loops as either <code>igraph</code> objects or adjacency matrices.</p>
+<p><strong>nethist</strong> is an R package for estimating graphons with network histograms. A network histogram approximates the graphon (Wolfe and Olhede 2013) of a network by a blockmodel. The package implements the profile-likelihood method of Olhede and Wolfe (2014) and the least-squares method of Gao et al. (2015), which estimate a graphon from a single-layer network, and the method of Song and Olhede (2026), which extends the network histogram to multilayer networks. It also provides functions for selecting the bandwidth, examining the network topology, and visualizing vertex covariates. The input is an undirected simple graph, given as an <code>igraph</code> object or an adjacency matrix.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -88,101 +88,98 @@
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
-<p>Here are basic examples using political blog data set in the package:</p>
+<p>The single-layer examples use the political blog dataset <code>polblog</code>, and the multilayer example uses the Indian village dataset <code>IndianVil</code>. Both datasets are included in the package.</p>
 <div class="section level3">
 <h3 id="network-histogram">Network histogram<a class="anchor" aria-label="anchor" href="#network-histogram"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://enigmasong.github.io/nethist/">nethist</a></span><span class="op">)</span></span></code></pre></div>
-<p>We use <em>polblog</em> dataset in the package for our examples.</p>
+<p>The following figure displays the adjacency matrix of <code>polblog</code>. Red cells indicate edges between blogs.</p>
 <p><img src="reference/figures/README-summary-1.png" alt="" width="100%"></p>
-<p>We can estimate a network histogram from the political blog data and plot it.</p>
+<p>We estimate a network histogram with a user-specified bandwidth and plot it.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Example code using polblog data set</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">hist_polblog</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nethist.html">nethist</a></span><span class="op">(</span><span class="va">polblog</span>, h <span class="op">=</span> <span class="fl">72</span><span class="op">)</span> <span class="co">#using user-specified bin size.</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">hist_polblog</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nethist.html">nethist</a></span><span class="op">(</span><span class="va">polblog</span>, h <span class="op">=</span> <span class="fl">72</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_polblog</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-example-1.png" alt="" width="100%"></p>
 </div>
 <div class="section level3">
-<h3 id="plotting-option">Plotting option<a class="anchor" aria-label="anchor" href="#plotting-option"></a>
+<h3 id="plotting-options">Plotting options<a class="anchor" aria-label="anchor" href="#plotting-options"></a>
 </h3>
-<div class="section level4">
-<h4 id="heatmap-style">heatmap() style<a class="anchor" aria-label="anchor" href="#heatmap-style"></a>
-</h4>
-<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> provides 2D plot as <code><a href="https://rdrr.io/r/stats/heatmap.html" class="external-link">heatmap()</a></code>.</p>
-<p>You can use a user-specified indices for plots. Here is an example:</p>
+<p>The block labels have no particular order. To make the plot easier to read, we group the blocks by their majority party and place the blocks with higher cross-party connection probabilities closer to the boundary between the two parties.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># The first 586 blogs are liberal and the other 638 are conservative</span></span>
+<span><span class="va">party</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"liberal"</span>, <span class="st">"conservative"</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">586</span>, <span class="fl">638</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">party_count</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="reference/network_histogram-accessors.html">block_id</a></span><span class="op">(</span><span class="va">hist_polblog</span><span class="op">)</span>, <span class="va">party</span><span class="op">)</span></span>
+<span><span class="va">is_conserv</span> <span class="op">&lt;-</span> <span class="va">party_count</span><span class="op">[</span>, <span class="st">"conservative"</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">party_count</span><span class="op">[</span>, <span class="st">"liberal"</span><span class="op">]</span></span>
+<span><span class="va">conserv_ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">is_conserv</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">liberal_ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="op">!</span><span class="va">is_conserv</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Connection probabilities between conservative and liberal blocks</span></span>
+<span><span class="va">theta_polblog</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">hist_polblog</span>, type <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span></span>
+<span><span class="va">theta_cross</span> <span class="op">&lt;-</span> <span class="va">theta_polblog</span><span class="op">[</span><span class="va">conserv_ind</span>, <span class="va">liberal_ind</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">conserv_ind</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">theta_cross</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>         <span class="va">liberal_ind</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">theta_cross</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<div class="section level4">
+<h4 id="heatmap">Heatmap<a class="anchor" aria-label="anchor" href="#heatmap"></a>
+</h4>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws a heatmap of the estimated graphon using <code><a href="https://rdrr.io/pkg/lattice/man/levelplot.html" class="external-link">lattice::levelplot()</a></code>. The argument <code>idx_order</code> specifies the order of the blocks, and <code>col.regions</code> specifies the color palette.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ind</span><span class="op">)</span> </span>
 <span><span class="co">#&gt;  [1] 14 12 10  7 16  4  5  8  2  1  3  6 15  9 11 13 17</span></span>
-<span><span class="co">## Users can specify the index order of heatmap</span></span>
+<span><span class="co"># Order the blocks by ind</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_polblog</span>, idx_order <span class="op">=</span> <span class="va">ind</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-example2-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="co">## Users can specify the color palette</span></span>
+<span><span class="co"># Change the color palette</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">RColorBrewer</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_polblog</span>,  idx_order <span class="op">=</span> <span class="va">ind</span>, col.regions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html" class="external-link">brewer.pal</a></span><span class="op">(</span><span class="fl">9</span>, <span class="st">"Greys"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-example2-2.png" alt="" width="100%"></p>
-<p>You can display the estimated block probabilities by setting <code>type = prob</code> and <code>prob=TRUE</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Users can specify the color palette </span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_polblog</span>, idx_order <span class="op">=</span> <span class="va">ind</span>, type <span class="op">=</span> <span class="st">"prob"</span>, prob<span class="op">=</span> <span class="cn">TRUE</span>, prob.col <span class="op">=</span> <span class="st">"blue"</span>,</span>
+<p>With <code>type = "prob"</code>, the heatmap displays the estimated block probabilities instead of the normalized graphon estimate. Setting <code>prob = TRUE</code> prints the probabilities on the blocks.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_polblog</span>, idx_order <span class="op">=</span> <span class="va">ind</span>, type <span class="op">=</span> <span class="st">"prob"</span>, prob<span class="op">=</span> <span class="cn">TRUE</span>, prob.col <span class="op">=</span> <span class="st">"blue"</span>,</span>
 <span>     col.regions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">colorRampPalette</a></span><span class="op">(</span>colors<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#FFFFFF"</span>,<span class="st">"#000000"</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-example3-1.png" alt="" width="100%"></p>
 </div>
 </div>
 <div class="section level3">
-<h3 id="others">others<a class="anchor" aria-label="anchor" href="#others"></a>
-</h3>
-<p>There are more types of plots in <code>nethist</code> package.</p>
-</div>
-<div class="section level3">
 <h3 id="multilayer-network-histogram">Multilayer network histogram<a class="anchor" aria-label="anchor" href="#multilayer-network-histogram"></a>
 </h3>
-<p><code><a href="reference/multinethist.html">multinethist()</a></code> extends the same estimation to multilayer networks. Here we use the first two layers of the <em>IndianVil</em> dataset, a socio-economic network with 12 layers.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p><code><a href="reference/multinethist.html">multinethist()</a></code> estimates layer-specific graphons using one vertex partition shared by all layers. We use the first two layers of <code>IndianVil</code>, a socio-economic network with 12 layers.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">IndianVil</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">hist_indianvil</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/multinethist.html">multinethist</a></span><span class="op">(</span><span class="va">IndianVil</span><span class="op">[</span>, , <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, h <span class="op">=</span> <span class="fl">20L</span><span class="op">)</span></span>
+<span><span class="va">hist_indianvil</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/multinethist.html">multinethist</a></span><span class="op">(</span><span class="va">IndianVil</span><span class="op">[</span>, , <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hist_indianvil</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-multinethist_example-1.png" alt="" width="100%"><img src="reference/figures/README-multinethist_example-2.png" alt="" width="100%"></p>
-<p><code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> extracts a submatrix of the fitted graphon for one or more layers.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p><code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> extracts a submatrix of the fitted graphon from one or more layers.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">hist_indianvil</span>, set1 <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, set2 <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, layer <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           [,1]     [,2]     [,3]     [,4]      [,5]      [,6]      [,7]</span></span>
-<span><span class="co">#&gt;  [1,] 8.510526 5.053125 1.155000 0.144375  0.866250  0.866250  0.866250</span></span>
-<span><span class="co">#&gt;  [2,] 5.053125 0.000000 1.010625 0.577500  0.000000  0.000000  0.000000</span></span>
-<span><span class="co">#&gt;  [3,] 1.155000 1.010625 6.990789 1.732500  3.176250  3.176250  3.176250</span></span>
-<span><span class="co">#&gt;  [4,] 0.144375 0.577500 1.732500 6.686842  0.000000  0.000000  0.000000</span></span>
-<span><span class="co">#&gt;  [5,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263</span></span>
-<span><span class="co">#&gt;  [6,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263</span></span>
-<span><span class="co">#&gt;  [7,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263</span></span>
-<span><span class="co">#&gt;  [8,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263</span></span>
-<span><span class="co">#&gt;  [9,] 0.866250 0.000000 3.176250 0.000000 10.030263 10.030263 10.030263</span></span>
-<span><span class="co">#&gt; [10,] 0.000000 0.000000 4.331250 0.000000  0.144375  0.144375  0.144375</span></span>
-<span><span class="co">#&gt;            [,8]      [,9]    [,10]</span></span>
-<span><span class="co">#&gt;  [1,]  0.866250  0.866250 0.000000</span></span>
-<span><span class="co">#&gt;  [2,]  0.000000  0.000000 0.000000</span></span>
-<span><span class="co">#&gt;  [3,]  3.176250  3.176250 4.331250</span></span>
-<span><span class="co">#&gt;  [4,]  0.000000  0.000000 0.000000</span></span>
-<span><span class="co">#&gt;  [5,] 10.030263 10.030263 0.144375</span></span>
-<span><span class="co">#&gt;  [6,] 10.030263 10.030263 0.144375</span></span>
-<span><span class="co">#&gt;  [7,] 10.030263 10.030263 0.144375</span></span>
-<span><span class="co">#&gt;  [8,] 10.030263 10.030263 0.144375</span></span>
-<span><span class="co">#&gt;  [9,] 10.030263 10.030263 0.144375</span></span>
-<span><span class="co">#&gt; [10,]  0.144375  0.144375 0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt;         [,1]   [,2]   [,3]   [,4]   [,5]   [,6]   [,7]   [,8]   [,9]  [,10]</span></span>
+<span><span class="co">#&gt;  [1,] 0.0000 0.0000 0.2772 0.0000 0.3696 0.3696 4.0656 0.3696 0.3696 0.0924</span></span>
+<span><span class="co">#&gt;  [2,] 0.0000 0.0000 0.2772 0.0000 0.3696 0.3696 4.0656 0.3696 0.3696 0.0924</span></span>
+<span><span class="co">#&gt;  [3,] 0.2772 0.2772 6.7375 1.1088 3.0492 3.0492 0.0000 3.0492 3.0492 2.7720</span></span>
+<span><span class="co">#&gt;  [4,] 0.0000 0.0000 1.1088 9.0475 0.6468 0.6468 1.4784 0.6468 0.6468 0.0000</span></span>
+<span><span class="co">#&gt;  [5,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924</span></span>
+<span><span class="co">#&gt;  [6,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924</span></span>
+<span><span class="co">#&gt;  [7,] 4.0656 4.0656 0.0000 1.4784 0.5544 0.5544 5.9675 0.5544 0.5544 0.0000</span></span>
+<span><span class="co">#&gt;  [8,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924</span></span>
+<span><span class="co">#&gt;  [9,] 0.3696 0.3696 3.0492 0.6468 6.3525 6.3525 0.5544 6.3525 6.3525 0.0924</span></span>
+<span><span class="co">#&gt; [10,] 0.0924 0.0924 2.7720 0.0000 0.0924 0.0924 0.0000 0.0924 0.0924 0.0000</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="network-topology-summary">Network topology summary<a class="anchor" aria-label="anchor" href="#network-topology-summary"></a>
 </h3>
-<p>If you want to check the network topology summary plot of the dataset (Maugis et al. 2017):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#User-specified subsample size.</span></span>
-<span><span class="fu"><a href="reference/netsummary_plot.html">netsummary_plot</a></span><span class="op">(</span><span class="va">polblog</span>, max_cycle_order <span class="op">=</span> <span class="fl">7</span>, subsample_sizes <span class="op">=</span> <span class="fl">250</span><span class="op">)</span></span>
+<p><code><a href="reference/netsummary_plot.html">netsummary_plot()</a></code> draws the network summary plot of Maugis et al. (2017), which displays the normalized counts of 2-stars and cycles in subsampled networks. We apply it to <code>polblog</code>, first with a user-specified subsample size and then with automatically selected sizes.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="co">#User-specified subsample size.</span></span>
+<span><span class="fu"><a href="reference/netsummary_plot.html">netsummary_plot</a></span><span class="op">(</span><span class="va">polblog</span>, max_cycle_order <span class="op">=</span> <span class="fl">7</span>, subsample_sizes <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Use n_rep = 697</span></span></code></pre></div>
 <p><img src="reference/figures/README-example4-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Auto-selected subsample size.</span></span>
 <span><span class="fu"><a href="reference/netsummary_plot.html">netsummary_plot</a></span><span class="op">(</span><span class="va">polblog</span>, max_cycle_order <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Use n_rep = 697</span></span></code></pre></div>
@@ -190,7 +187,7 @@
 </div>
 </div>
 <div class="section level2">
-<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-gao2015Rate" class="csl-entry">

@@ -13,8 +13,11 @@ hnethist(A, h = NA, method = "LSE", control = nethist_control(), ...)
 
 - A:
 
-  An adjacency matrix or an igraph object. It must be an undirected and
-  simple graph.
+  An adjacency matrix or graph object. Accepted formats: a `matrix`,
+  sparse `dgCMatrix`, `igraph` object, or `network` object. It must be
+  an undirected and simple graph. Edge weights of an `igraph` object are
+  ignored. An edge list is also accepted, as described in
+  [`nethist()`](https://enigmasong.github.io/nethist/reference/nethist.md).
 
 - h:
 

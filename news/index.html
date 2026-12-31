@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nethist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,27 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.2.0" id="nethist-120">nethist 1.2.0<a class="anchor" aria-label="anchor" href="#nethist-120"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.2.1" id="nethist-121">nethist 1.2.1<a class="anchor" aria-label="anchor" href="#nethist-121"></a></h2>
+<div class="section level4">
+<h4 id="improvements-1-2-1">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-2-1"></a></h4>
+<ul><li>
+<code><a href="../reference/hnethist.html">hnethist()</a></code> is now an S3 generic and accepts the same inputs as <code><a href="../reference/nethist.html">nethist()</a></code>. Sparse <code>dgCMatrix</code> and <code>network</code> objects are newly supported.</li>
+<li>
+<code><a href="../reference/multinethist.html">multinethist()</a></code> now accepts a sparse <code>dgCMatrix</code> for a single-layer network.</li>
+<li>
+<code><a href="../reference/nethist.html">nethist()</a></code> and <code><a href="../reference/hnethist.html">hnethist()</a></code> now accept an edge list, given as a two-column matrix or data frame of vertex indices. The number of vertices is the largest index.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="bug-fixes-1-2-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-1"></a></h4>
+<ul><li>Updated the conversion of <code>igraph</code> objects because <code><a href="https://r.igraph.org/reference/as_adjacency_matrix.html" class="external-link">igraph::as_adjacency_matrix()</a></code> puts edge weights in the matrix by default from igraph 3.0.0. <code><a href="../reference/nethist.html">nethist()</a></code>, <code><a href="../reference/multinethist.html">multinethist()</a></code>, <code><a href="../reference/hnethist.html">hnethist()</a></code>, and <code><a href="../reference/netsummary_plot.html">netsummary_plot()</a></code> ignore edge weights, as before, and work with both the current igraph and the upcoming 3.0.0. Results are unchanged (<a href="https://github.com/EnigmaSong/nethist/issues/37" class="external-link">#37</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="documentation-1-2-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-2-1"></a></h4>
+<ul><li>Corrected the help page of <code>IndianVil</code>. The vertices are households, not individuals. The data are unchanged.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.0" id="nethist-120">nethist 1.2.0<a class="anchor" aria-label="anchor" href="#nethist-120"></a></h2><p class="text-muted">CRAN release: 2026-11-21</p>
 <div class="section level4">
 <h4 id="new-features-1-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-2-0"></a></h4>
 <ul><li>Accessor functions, so that fitted objects can be used without relying on their internal structure.

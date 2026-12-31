@@ -1,6 +1,43 @@
 # Changelog
 
+## nethist 1.2.1
+
+#### Improvements
+
+- [`hnethist()`](https://enigmasong.github.io/nethist/reference/hnethist.md)
+  is now an S3 generic and accepts the same inputs as
+  [`nethist()`](https://enigmasong.github.io/nethist/reference/nethist.md).
+  Sparse `dgCMatrix` and `network` objects are newly supported.
+- [`multinethist()`](https://enigmasong.github.io/nethist/reference/multinethist.md)
+  now accepts a sparse `dgCMatrix` for a single-layer network.
+- [`nethist()`](https://enigmasong.github.io/nethist/reference/nethist.md)
+  and
+  [`hnethist()`](https://enigmasong.github.io/nethist/reference/hnethist.md)
+  now accept an edge list, given as a two-column matrix or data frame of
+  vertex indices. The number of vertices is the largest index.
+
+#### Bug fixes
+
+- Updated the conversion of `igraph` objects because
+  [`igraph::as_adjacency_matrix()`](https://r.igraph.org/reference/as_adjacency_matrix.html)
+  puts edge weights in the matrix by default from igraph 3.0.0.
+  [`nethist()`](https://enigmasong.github.io/nethist/reference/nethist.md),
+  [`multinethist()`](https://enigmasong.github.io/nethist/reference/multinethist.md),
+  [`hnethist()`](https://enigmasong.github.io/nethist/reference/hnethist.md),
+  and
+  [`netsummary_plot()`](https://enigmasong.github.io/nethist/reference/netsummary_plot.md)
+  ignore edge weights, as before, and work with both the current igraph
+  and the upcoming 3.0.0. Results are unchanged
+  ([\#37](https://github.com/EnigmaSong/nethist/issues/37)).
+
+#### Documentation
+
+- Corrected the help page of `IndianVil`. The vertices are households,
+  not individuals. The data are unchanged.
+
 ## nethist 1.2.0
+
+CRAN release: 2026-11-21
 
 #### New features
 
